@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Calon Mahasiswa" as CM
+actor "Mahasiswa" as Mhs
+actor "Dosen" as Dsn
+actor "Admin Akademik" as Adm
+actor "Sistem PMB" as SysPMB
+
+rectangle "Sistem Informasi Akademik (SEVIMA-Mini)" {
+    usecase "Daftar Kuliah (PMB)" as UC1
+    usecase "Upload Berkas & Bayar VA" as UC2
+    usecase "Generate NIM Otomatis" as UC3
+
+    usecase "Isi & Submit KRS" as UC4
+    usecase "Validasi Prasyarat & SKS" as UC5
+    usecase "Approve / Revisi KRS" as UC6
+
+    usecase "Kelola Jadwal & Ruangan" as UC7
+    usecase "Resolusi Bentrok Jadwal" as UC8
+
+    usecase "Input & Edit Nilai" as UC9
+    usecase "Validasi Presensi >= 75%" as UC10
+    usecase "Generate Transkrip PDF" as UC11
+}
+
+CM --> UC1
+UC1 ..> UC2 : <<include>>
+SysPMB --> UC3
+UC1 <.. UC3 : <<extend>>
+
+Mhs --> UC4
+UC4 ..> UC5 : <<include>>
+Dsn --> UC6
+
+Adm --> UC7
+UC7 <.. UC8 : <<extend>>
+
+Dsn --> UC9
+UC9 ..> UC10 : <<include>>
+Mhs --> UC11
+@enduml

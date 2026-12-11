@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor Mhs as Mahasiswa
+    participant API as KRSController
+    participant Validator as ValidationChain
+    participant DB as Database
+    actor DosenPA as Dosen PA
+
+    Mhs->>API: submitKRS(nim, daftarKodeMK)
+    API->>DB: getRiwayatNilai & JadwalMK(nim)
+    DB-->>API: dataAkademik
+
+    API->>Validator: validateAll(krs, dataAkademik)
+    activate Validator
+    Validator->>Validator: 1. Cek Prasyarat (Nilai >= C)
+    Validator->>Validator: 2. Cek Total SKS <= 24
+    Validator->>Validator: 3. Cek Bentrok Jadwal
+    Validator->>Validator: 4. Cek Double Enrollment
+    deactivate Validator
+
+    alt Semua Validasi Lulus
+        API->>DB: updateStatusKRS("SUBMITTED / Pending Approval")
+        API->>DosenPA: kirimNotifikasiApproval(nim, krsId)
+        API-->>Mhs: 200 OK (KRS Berhasil Disubmit)
+    else Salah Satu Aturan Gagal (Misal: Prasyarat < C)
+        API-->>Mhs: 400 Bad Request ("Prasyarat tidak terpenuhi")
+    end

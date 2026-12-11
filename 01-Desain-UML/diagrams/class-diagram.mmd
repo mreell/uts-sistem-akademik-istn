@@ -1,0 +1,127 @@
+classDiagram
+    class User {
+        <<abstract>>
+        #string userId
+        #string nama
+        #string email
+        #string passwordHash
+        +login(email: string, password: string) bool
+        +logout() void
+        +updateProfile() void
+    }
+
+    class CalonMahasiswa {
+        -string nomorPendaftaran
+        -string jalurMasuk
+        -string statusSeleksi
+        +daftarPMB() void
+        +uploadBerkas(dokumen: string) bool
+        +cekStatusKelulusan() string
+    }
+
+    class Mahasiswa {
+        -string nim
+        -string programStudi
+        -int angkatan
+        -float ipk
+        +ajukanKRS(krs: KRS) bool
+        +lihatTranskrip() Transcript
+    }
+
+    class Dosen {
+        -string nidn
+        -string jabatanFungsional
+        +approveKRS(krs: KRS) bool
+        +inputNilai(grade: Grade) bool
+    }
+
+    class Admin {
+        -string adminId
+        -string departemen
+        +verifikasiPMB(calon: CalonMahasiswa) bool
+        +kelolaJadwal(schedule: Schedule) void
+    }
+
+    User <|-- CalonMahasiswa : inheritance
+    User <|-- Mahasiswa : inheritance
+    User <|-- Dosen : inheritance
+    User <|-- Admin : inheritance
+
+    class Payment {
+        -string paymentId
+        -string nomorPendaftaran
+        -decimal nominal
+        -string statusBayar
+        -datetime paidAt
+        +generateVirtualAccount() string
+        +konfirmasiPembayaran() bool
+    }
+
+    class Course {
+        -string kodeMk
+        -string namaMk
+        -int sks
+        -string jenisMk
+        +getPrasyarat() List~Course~
+        +validasiKapasitas() bool
+    }
+
+    class Schedule {
+        -string scheduleId
+        -string hari
+        -time jamMulai
+        -time jamSelesai
+        -string ruangan
+        +cekBentrok(other: Schedule) bool
+    }
+
+    class KRS {
+        -string krsId
+        -string semester
+        -string status
+        -int totalSKS
+        +submit() bool
+        +ubahStatus(newStatus: string) void
+    }
+
+    class Enrollment {
+        -string enrollmentId
+        -datetime enrolledAt
+        -string statusAmbil
+        +hitungMutu() float
+    }
+
+    class Grade {
+        -string gradeId
+        -float presensi
+        -string nilaiHuruf
+        -float nilaiAngka
+        +konversiHurufKeAngka() float
+        +catatAuditTrail(oldVal: string, newVal: string) void
+    }
+
+    class ValidationRule {
+        <<interface>>
+        +validate(krs: KRS, course: Course) bool
+    }
+
+    class SKSValidator {
+        +validate(krs: KRS, course: Course) bool
+    }
+
+    class PrerequisiteValidator {
+        +validate(krs: KRS, course: Course) bool
+    }
+
+    ValidationRule <|.. SKSValidator
+    ValidationRule <|.. PrerequisiteValidator
+
+    CalonMahasiswa "1" *-- "1..*" Payment : composition
+    Mahasiswa "1" *-- "1..*" KRS : composition
+    KRS "1" *-- "1..*" Enrollment : composition
+    Enrollment "1" *-- "0..1" Grade : composition
+    KRS ..> ValidationRule : uses
+    Course "1" o-- "0..*" Course : aggregation (prasyarat)
+    Course "1" o-- "1..*" Schedule : aggregation
+    Dosen "1" -- "0..*" Schedule : mengajar
+    Dosen "1" -- "0..*" KRS : membimbing (PA)

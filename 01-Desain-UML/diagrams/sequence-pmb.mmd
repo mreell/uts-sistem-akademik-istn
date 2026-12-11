@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor Calon as CalonMahasiswa
+    participant API as PMBController
+    participant Payment as PaymentService
+    participant DB as Database
+
+    Calon->>API: submitPendaftaran(biodata, jalurMasuk)
+    API->>DB: simpanCalonMahasiswa(status="PENDING")
+    DB-->>API: nomorPendaftaran
+    API->>Payment: generateVirtualAccount(nomorPendaftaran)
+    Payment-->>Calon: nomorVA & Tagihan Pendaftaran
+
+    Calon->>Payment: bayarTagihan(nomorVA)
+    Payment->>DB: updateStatusBayar("PAID")
+
+    alt Berkas Lengkap & Pembayaran Lunas
+        API->>DB: hitungNomorUrutProdi(tahun, kodeProdi)
+        DB-->>API: nomorUrut
+        API->>DB: generateNIM & simpanMahasiswaAktif()
+        DB-->>API: nimResmi
+        API-->>Calon: 201 Created (NIM Resmi Aktif)
+    else Pembayaran Gagal / Berkas Tidak Lengkap
+        API->>DB: updateStatusSeleksi("REJECTED")
+        API-->>Calon: 400 Bad Request (Pendaftaran Ditolak)
+    end
